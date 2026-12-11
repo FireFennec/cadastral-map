@@ -4,4 +4,4 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
-echo 'Viagem Cadastral Map';
+readfile(dirname(__DIR__) . '/templates/map.html');
