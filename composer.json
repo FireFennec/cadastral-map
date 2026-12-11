@@ -1,0 +1,25 @@
+{
+    "name": "danvraspir/viagem-cadastral-map",
+    "description": "Interactive cadastral parcel map for the Jicin district.",
+    "type": "project",
+    "license": "proprietary",
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Daniel Vraspír",
+            "email": "DanVraspir@protonmail.com"
+        }
+    ],
+    "minimum-stability": "stable",
+    "require": {
+        "php": "^8.4",
+        "ext-curl": "*",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-json": "*"
+    }
+}

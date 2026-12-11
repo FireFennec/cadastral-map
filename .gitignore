@@ -1,0 +1,18 @@
+@'
+# Composer
+/vendor/
+
+# IDE
+/.idea/
+/.vscode/
+
+# Environment
+/.env.local
+
+# Testing
+/.phpunit.cache/
+
+# Operating system
+.DS_Store
+Thumbs.db
+'@ | Set-Content -Encoding ascii .gitignore
