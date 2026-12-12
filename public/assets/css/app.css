@@ -9,7 +9,55 @@ main {
     display: flex;
 }
 
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 24px;
+    background: #212529;
+    color: white;
+}
+
+.app-header h1 {
+    font-size: 1.25rem;
+    margin: 0 0 4px;
+}
+
+.app-header p {
+    font-size: 0.875rem;
+    color: #adb5bd;
+    margin: 0;
+}
+
 #map {
     width: 100%;
     flex: 1;
+}
+
+#map-loading {
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+}
+
+#map-error {
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    max-width: 90%;
+    text-align: center;
 }

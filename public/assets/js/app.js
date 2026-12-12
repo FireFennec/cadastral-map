@@ -1,4 +1,7 @@
+const MIN_PARCEL_ZOOM = 16;
+
 let selectedParcelLayer = null;
+let activeRequest = null;
 
 const map = L.map('map').setView([50.437, 15.351], 16);
 
@@ -17,42 +20,87 @@ const cadastralLayer = L.tileLayer.wms(
         format: 'image/png',
         transparent: true,
         version: '1.3.0',
+        minZoom: MIN_PARCEL_ZOOM,
         attribution: '&copy; ČÚZK'
     }
 );
 
 cadastralLayer.addTo(map);
 
-async function fetchParcel(lat, lon) {
+async function fetchParcel(lat, lon, signal) {
     const params = new URLSearchParams({
         lat: lat,
         lon: lon
     });
 
     const response = await fetch(
-        `/api/parcel.php?${params}`
+        `/api/parcel.php?${params}`,
+        { signal: signal }
     );
 
-    const data = await response.json();
+    if (response.status === 404) {
+        throw new Error('Na tomto místě nebyla nalezena parcela.');
+    }
 
     if (!response.ok) {
-        throw new Error(data.error || 'Unable to retrieve parcel.');
+        throw new Error('Nepodařilo se získat informace o parcele.');
     }
+
+    const data = await response.json();
 
     return data.parcel;
 }
 
 map.on('click', async function (event) {
+    if (map.getZoom() < MIN_PARCEL_ZOOM) {
+        showError('Pro výběr parcely přibližte mapu.');
+        return;
+    }
+
     const { lat, lng } = event.latlng;
 
+    if (activeRequest !== null) {
+        activeRequest.abort();
+    }
+
+    const controller = new AbortController();
+    activeRequest = controller;
+
+    hideError();
+    clearParcelSelection();
+    setLoading(true);
+
     try {
-        const parcel = await fetchParcel(lat, lng);
+        const parcel = await fetchParcel(
+            lat,
+            lng,
+            controller.signal
+        );
+
+        if (activeRequest !== controller) {
+            return;
+        }
 
         highlightParcel(parcel);
         showParcelPopup(parcel, lat, lng);
 
     } catch (error) {
-        console.error(error.message);
+        if (error.name !== 'AbortError' &&
+            activeRequest === controller) {
+
+            console.error(error.message);
+
+            showError(
+                error instanceof TypeError
+                    ? 'Nepodařilo se připojit k serveru.'
+                    : error.message
+            );
+        }
+    } finally {
+        if (activeRequest === controller) {
+            activeRequest = null;
+            setLoading(false);
+        }
     }
 });
 
@@ -90,9 +138,7 @@ function showParcelPopup(parcel, lat, lon) {
 }
 
 function highlightParcel(parcel) {
-    if (selectedParcelLayer !== null) {
-        map.removeLayer(selectedParcelLayer);
-    }
+    clearParcelSelection();
 
     const polygons = parcel.polygons.map(polygon => [
         polygon.exterior,
@@ -107,3 +153,65 @@ function highlightParcel(parcel) {
         interactive: false
     }).addTo(map);
 }
+
+function setLoading(isLoading) {
+    const loading = document.getElementById('map-loading');
+
+    loading.classList.toggle('d-none', !isLoading);
+}
+
+function showError(message) {
+    const error = document.getElementById('map-error');
+
+    error.textContent = message;
+    error.classList.remove('d-none');
+}
+
+function hideError() {
+    const error = document.getElementById('map-error');
+
+    error.classList.add('d-none');
+    error.textContent = '';
+}
+
+function clearParcelSelection() {
+    if (selectedParcelLayer !== null) {
+        map.removeLayer(selectedParcelLayer);
+        selectedParcelLayer = null;
+    }
+
+    map.closePopup();
+}
+
+map.on('zoomend', function () {
+    hideError();
+
+    if (map.getZoom() < MIN_PARCEL_ZOOM) {
+        if (activeRequest !== null) {
+            activeRequest.abort();
+            activeRequest = null;
+        }
+
+        clearParcelSelection();
+        setLoading(false);
+    }
+});
+
+L.control.scale({
+    metric: true,
+    imperial: false,
+    position: 'bottomleft'
+}).addTo(map);
+
+document.getElementById('reset-map').addEventListener('click', function () {
+    if (activeRequest !== null) {
+        activeRequest.abort();
+        activeRequest = null;
+    }
+
+    clearParcelSelection();
+    hideError();
+    setLoading(false);
+
+    map.setView([50.437, 15.351], 16);
+});
