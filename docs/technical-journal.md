@@ -6,7 +6,7 @@ Nejprve jsem se seznámil se zadáním a možnostmi získávání katastrálníc
 
 ## 2. Výběr technologií
 
-Pro backend jsem zvolil čisté objektově orientované PHP bez frameworku. Vzhledem k rozsahu projektu jsem nepovažoval použití frameworku za nutné.
+Pro backend jsem zvolil čisté objektově orientované PHP bez frameworku, jelikož byl tento přístup preferován v zadání. Vzhledem k rozsahu projektu jsem nepovažoval použití frameworku za nutné.
 
 Pro frontend jsem zvolil JavaScript, Leaflet a Bootstrap 5. Jako podkladovou mapu jsem použil OpenStreetMap.
 
@@ -96,11 +96,10 @@ Vzhledem k naměřeným výsledkům nebyla implementována lokální cache ani d
 
 ## 11. Zajímavá zjištění během vývoje
 
-- Rozdílné možnosti a účely služeb WMS a WFS.
-- Nutnost pracovat s XML namespaces při zpracování GML.
-- Skutečnost, že parcela může obsahovat vnitřní otvory.
-- Nutnost rozlišovat kandidátní parcely získané pomocí BBOX od skutečně vybrané parcely.
-- Výrazný rozdíl mezi dobou komunikace s externí službou a dobou zpracování dat v PHP.
+- Nejzajímavější částí projektu pro mě byla první zkušenost s vývojem aplikace využívající interaktivní mapu.
+- Během vývoje jsem se seznamoval s fungováním katastru nemovitostí, geografickými daty a principem vykreslování jednotlivých mapových vrstev.
+- Jelikož se pro mě jednalo o novou oblast, musel jsem věnovat značnou část času studiu dokumentace, získávání informací a pochopení jednotlivých technických principů. Při tomto procesu jsem ve velké míře využíval také AI jako pomocný vzdělávací nástroj.
+- Celkově pro mě byl tento projekt přínosnou zkušeností, díky které jsem si rozšířil znalosti a vyzkoušel práci s technologiemi, se kterými jsem se dříve nesetkal.
 
 ## 12. Možnosti dalšího rozvoje
 
@@ -112,7 +111,7 @@ S větším množstvím času by bylo možné implementovat:
 - Lokální cache pro opakované požadavky.
 - Rozsáhlejší výkonnostní a integrační testování.
 - Automatizované testování uživatelského rozhraní.
-- Ověření kompatibility v dalších prohlížečích.
+- Uživatelské rozhraní s osobními profily, ve kterých by si uživatelé mohli ukládat vybrané parcely a přidávat k nim vlastní poznámky.
 
 ## 13. Využití AI
 
